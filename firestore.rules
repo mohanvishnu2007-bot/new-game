@@ -1,0 +1,165 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny all unmatched reads and writes
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidOutfit(outfit) {
+      return outfit in ['TROPICAL', 'MARINER', 'CORAL_DIVER', 'SHADOW_SCOUT'];
+    }
+
+    function isValidHat(hat) {
+      return hat in ['NONE', 'STRAW_HAT', 'CAPTAIN_CAP', 'BANDANA'];
+    }
+
+    function isValidLevelStatus(status) {
+      return status in ['UNLOCKED', 'IN_PROGRESS', 'COMPLETED'];
+    }
+
+    function isValidPlayerProfile(data, userId) {
+      return data.userId == userId &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+        data.explorerName is string && data.explorerName.size() >= 1 && data.explorerName.size() <= 30 &&
+        data.skinToneIndex is int && data.skinToneIndex >= 0 && data.skinToneIndex <= 5 &&
+        data.outfitStyle is string && isValidOutfit(data.outfitStyle) &&
+        data.hatStyle is string && isValidHat(data.hatStyle) &&
+        data.backpackColorIndex is int && data.backpackColorIndex >= 0 && data.backpackColorIndex <= 5 &&
+        data.totalTreasures is int && data.totalTreasures >= 0 && data.totalTreasures <= 10000 &&
+        data.highestUnlockedLevel is int && data.highestUnlockedLevel >= 1 && data.highestUnlockedLevel <= 5 &&
+        data.explorersRescued is int && data.explorersRescued >= 0 && data.explorersRescued <= 1000 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidLevelProgress(data, userId) {
+      return data.userId == userId &&
+        data.levelNumber is int && data.levelNumber >= 1 && data.levelNumber <= 5 &&
+        data.levelTitle is string && data.levelTitle.size() >= 1 && data.levelTitle.size() <= 60 &&
+        data.status is string && isValidLevelStatus(data.status) &&
+        data.treasuresCollected is int && data.treasuresCollected >= 0 && data.treasuresCollected <= 100 &&
+        data.treasuresTotal is int && data.treasuresTotal >= 1 && data.treasuresTotal <= 100 &&
+        data.explorersRescued is int && data.explorersRescued >= 0 && data.explorersRescued <= 20 &&
+        data.explorersTotal is int && data.explorersTotal >= 0 && data.explorersTotal <= 20 &&
+        data.mapsFound is int && data.mapsFound >= 0 && data.mapsFound <= 10 &&
+        data.mapsTotal is int && data.mapsTotal >= 0 && data.mapsTotal <= 10 &&
+        data.bestTimeSeconds is int && data.bestTimeSeconds >= 0 && data.bestTimeSeconds <= 999999 &&
+        data.stars is int && data.stars >= 0 && data.stars <= 3 &&
+        data.lastPlayerX is number && data.lastPlayerX >= -2000 && data.lastPlayerX <= 2000 &&
+        data.lastPlayerY is number && data.lastPlayerY >= -500 && data.lastPlayerY <= 500 &&
+        data.lastPlayerZ is number && data.lastPlayerZ >= -2000 && data.lastPlayerZ <= 2000 &&
+        data.discoveredLocations is list && data.discoveredLocations.size() <= 30 &&
+        (data.discoveredLocations.size() == 0 || data.discoveredLocations[0] is string) &&
+        data.collectedItemIds is list && data.collectedItemIds.size() <= 60 &&
+        (data.collectedItemIds.size() == 0 || data.collectedItemIds[0] is string) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        incoming().keys().hasAll([
+          'userId', 'displayName', 'explorerName', 'skinToneIndex',
+          'outfitStyle', 'hatStyle', 'backpackColorIndex',
+          'totalTreasures', 'highestUnlockedLevel', 'explorersRescued',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'displayName', 'explorerName', 'skinToneIndex',
+          'outfitStyle', 'hatStyle', 'backpackColorIndex',
+          'totalTreasures', 'highestUnlockedLevel', 'explorersRescued',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidPlayerProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        isValidPlayerProfile(incoming(), userId) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'explorerName', 'skinToneIndex',
+          'outfitStyle', 'hatStyle', 'backpackColorIndex',
+          'totalTreasures', 'highestUnlockedLevel', 'explorersRescued',
+          'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /level_progress/{levelId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(levelId);
+        allow list: if isOwner(userId) && isValidId(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(levelId) &&
+          incoming().keys().hasAll([
+            'userId', 'levelNumber', 'levelTitle', 'status',
+            'treasuresCollected', 'treasuresTotal',
+            'explorersRescued', 'explorersTotal',
+            'mapsFound', 'mapsTotal',
+            'bestTimeSeconds', 'stars',
+            'lastPlayerX', 'lastPlayerY', 'lastPlayerZ',
+            'discoveredLocations', 'collectedItemIds',
+            'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'levelNumber', 'levelTitle', 'status',
+            'treasuresCollected', 'treasuresTotal',
+            'explorersRescued', 'explorersTotal',
+            'mapsFound', 'mapsTotal',
+            'bestTimeSeconds', 'stars',
+            'lastPlayerX', 'lastPlayerY', 'lastPlayerZ',
+            'discoveredLocations', 'collectedItemIds',
+            'createdAt', 'updatedAt'
+          ]) &&
+          isValidLevelProgress(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(levelId) &&
+          incoming().userId == existing().userId &&
+          incoming().levelNumber == existing().levelNumber &&
+          incoming().createdAt == existing().createdAt &&
+          isValidLevelProgress(incoming(), userId) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'levelTitle', 'status',
+            'treasuresCollected', 'treasuresTotal',
+            'explorersRescued', 'explorersTotal',
+            'mapsFound', 'mapsTotal',
+            'bestTimeSeconds', 'stars',
+            'lastPlayerX', 'lastPlayerY', 'lastPlayerZ',
+            'discoveredLocations', 'collectedItemIds',
+            'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(levelId);
+      }
+    }
+  }
+}

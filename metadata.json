@@ -1,0 +1,6 @@
+{
+  "name": "Sea Shore",
+  "description": "A 3D open-world tropical island and ocean adventure game. Explore islands, dive into coral reefs, find hidden treasures, and complete survival missions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

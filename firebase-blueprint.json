@@ -1,0 +1,106 @@
+{
+  "entities": {
+    "PlayerProfile": {
+      "title": "PlayerProfile",
+      "description": "Player adventure profile, character customization, and overall progress summary.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the player." },
+        "displayName": { "type": "string", "description": "Google account display name." },
+        "explorerName": { "type": "string", "description": "Custom adventurer character name." },
+        "skinToneIndex": { "type": "integer", "description": "Index of selected skin tone (0-5)." },
+        "outfitStyle": {
+          "type": "string",
+          "enum": ["TROPICAL", "MARINER", "CORAL_DIVER", "SHADOW_SCOUT"],
+          "description": "Adventurer outfit preset."
+        },
+        "hatStyle": {
+          "type": "string",
+          "enum": ["NONE", "STRAW_HAT", "CAPTAIN_CAP", "BANDANA"],
+          "description": "Adventurer headwear preset."
+        },
+        "backpackColorIndex": { "type": "integer", "description": "Index of backpack accent color (0-5)." },
+        "totalTreasures": { "type": "integer", "description": "Total treasures collected across all islands." },
+        "highestUnlockedLevel": { "type": "integer", "description": "Highest unlocked level number (1-5)." },
+        "explorersRescued": { "type": "integer", "description": "Total stranded explorers rescued." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last update timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "explorerName",
+        "skinToneIndex",
+        "outfitStyle",
+        "hatStyle",
+        "backpackColorIndex",
+        "totalTreasures",
+        "highestUnlockedLevel",
+        "explorersRescued",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LevelProgress": {
+      "title": "LevelProgress",
+      "description": "Saved progress and mission completion state for a specific Sea Shore level.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the player." },
+        "levelNumber": { "type": "integer", "description": "Level number (1-5)." },
+        "levelTitle": { "type": "string", "description": "Title of the level." },
+        "status": {
+          "type": "string",
+          "enum": ["UNLOCKED", "IN_PROGRESS", "COMPLETED"],
+          "description": "Current completion status."
+        },
+        "treasuresCollected": { "type": "integer", "description": "Treasures collected in this level." },
+        "treasuresTotal": { "type": "integer", "description": "Total treasures available in this level." },
+        "explorersRescued": { "type": "integer", "description": "Explorers rescued in this level." },
+        "explorersTotal": { "type": "integer", "description": "Total stranded explorers in this level." },
+        "mapsFound": { "type": "integer", "description": "Treasure maps discovered in this level." },
+        "mapsTotal": { "type": "integer", "description": "Total treasure maps in this level." },
+        "bestTimeSeconds": { "type": "integer", "description": "Fastest completion time in seconds." },
+        "stars": { "type": "integer", "description": "Earned rating stars (0-3)." },
+        "lastPlayerX": { "type": "number", "description": "Last saved X world coordinate." },
+        "lastPlayerY": { "type": "number", "description": "Last saved Y world coordinate." },
+        "lastPlayerZ": { "type": "number", "description": "Last saved Z world coordinate." },
+        "discoveredLocations": { "type": "array", "description": "IDs of mysterious locations discovered." },
+        "collectedItemIds": { "type": "array", "description": "IDs of collected treasures, maps, and rescued explorers." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last update timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId",
+        "levelNumber",
+        "levelTitle",
+        "status",
+        "treasuresCollected",
+        "treasuresTotal",
+        "explorersRescued",
+        "explorersTotal",
+        "mapsFound",
+        "mapsTotal",
+        "bestTimeSeconds",
+        "stars",
+        "lastPlayerX",
+        "lastPlayerY",
+        "lastPlayerZ",
+        "discoveredLocations",
+        "collectedItemIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/PlayerProfile" },
+      "description": "Player profile, character customization, and global progress."
+    },
+    "/users/{userId}/level_progress/{levelId}": {
+      "schema": { "$ref": "#/entities/LevelProgress" },
+      "description": "Per-level mission, exploration, and coordinate save slots."
+    }
+  }
+}

@@ -1,0 +1,28 @@
+<resources>
+    <string name="app_name">Sea Shore</string>
+    <string name="game_title">SEA SHORE</string>
+    <string name="game_tagline">Explore the Unknown. Discover the Adventure.</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="sign_in_subtitle">Sign in to sync your island discoveries, treasures, and explorer across devices.</string>
+    <string name="play_adventure">Play Adventure</string>
+    <string name="continue_adventure">Continue Adventure</string>
+    <string name="missions_title">Island Missions</string>
+    <string name="customize_explorer">Customize Explorer</string>
+    <string name="settings_title">Settings</string>
+    <string name="sign_out">Sign Out</string>
+    <string name="paused_title">Expedition Paused</string>
+    <string name="resume_game">Resume</string>
+    <string name="save_and_quit">Save &amp; Main Menu</string>
+    <string name="restart_island">Restart Island</string>
+    <string name="mission_complete">Island Conquered!</string>
+    <string name="next_island">Sail to Next Island</string>
+    <string name="btn_jump">Jump</string>
+    <string name="btn_run">Run</string>
+    <string name="btn_swim">Dive</string>
+    <string name="btn_interact">Interact</string>
+    <string name="cd_hero_banner">Sea Shore tropical island sunset panorama</string>
+    <string name="cd_game_logo">Sea Shore compass emblem</string>
+    <string name="cd_pause_button">Pause game</string>
+    <string name="cd_minimap">Island minimap</string>
+    <string name="cd_back_button">Navigate back</string>
+</resources>
